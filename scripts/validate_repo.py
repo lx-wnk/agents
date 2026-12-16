@@ -25,9 +25,9 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-AGENTS_DIR = REPO / "agents"
+AGENTS_DIR = REPO / "subagents"
 MARKETPLACE = REPO / ".claude-plugin" / "marketplace.json"
-PLUGIN = REPO / ".claude-plugin" / "plugin.json"
+PLUGIN = REPO / ".claude-plugin" / "plugin.json"  # must NOT exist, see check 6
 README = REPO / "README.md"
 CHANGELOG = REPO / "CHANGELOG.md"
 BEST_PRACTICES = REPO / "docs" / "best-practices-agent-creation.md"
@@ -88,13 +88,12 @@ def read_text(path: Path) -> str:
 
 # --- 1. manifests + schema parse -------------------------------------------
 marketplace = load_json(MARKETPLACE)
-plugin_json = load_json(PLUGIN)
 load_json(PERSIST_SCHEMA)
 
 # --- 2. per-agent frontmatter ----------------------------------------------
 agent_files = sorted(AGENTS_DIR.glob("*.md"))
 if not agent_files:
-    fail("no agent files found under agents/")
+    fail("no agent files found under subagents/")
 
 for path in agent_files:
     fm = parse_frontmatter(path)
@@ -128,12 +127,19 @@ if marketplace:
         fail(f"marketplace 'agents' description: expected 'All {count} specialist' not found")
 
 # --- 4. subset groups partition the roster (exclusive + exhaustive) --------
+# The full bundle ("agents") lists every agent; the subset groups partition it.
 grouped: dict[str, str] = {}
 if marketplace:
     for entry in marketplace.get("plugins", []):
         for rel in entry.get("agents", []):
             if not (REPO / rel).exists():
                 fail(f"marketplace plugin '{entry.get('name')}': missing agents path {rel}")
+        if entry.get("name") == "agents":
+            listed = {Path(rel).stem for rel in entry.get("agents", [])}
+            if listed != {p.stem for p in agent_files}:
+                fail("marketplace 'agents' (full bundle): agents list != files under subagents/")
+            continue
+        for rel in entry.get("agents", []):
             stem = Path(rel).stem
             if stem in grouped:
                 fail(f"agent '{stem}' is in two groups: {grouped[stem]} and {entry.get('name')}")
@@ -153,8 +159,22 @@ cl_version = cl_match.group(1) if cl_match else None
 mp_version = marketplace.get("version") if marketplace else None
 if cl_version and mp_version and cl_version != mp_version:
     fail(f"version drift: CHANGELOG [{cl_version}] != marketplace.json version {mp_version}")
-if plugin_json and "version" in plugin_json:
-    fail("plugin.json must not carry a version field (SHA-based updates)")
+
+# --- 6. plugin loading: marketplace entries are the only manifest ----------
+# All plugins share source "./". Claude Code refuses a strict:false entry that
+# sets components when a plugin.json exists, auto-discovers an agents/ folder
+# on top of any listed paths, and does not load a hooks file path from an
+# entry (hooks/hooks.json is picked up by default instead).
+if PLUGIN.exists():
+    fail("plugin.json must not exist: it conflicts with the strict:false marketplace entries")
+if (REPO / "agents").exists():
+    fail("agents/ must not exist: Claude Code would auto-load it into every group plugin")
+if marketplace:
+    for entry in marketplace.get("plugins", []):
+        if entry.get("strict") is not False:
+            fail(f"marketplace plugin '{entry.get('name')}': must set \"strict\": false")
+        if "hooks" in entry:
+            fail(f"marketplace plugin '{entry.get('name')}': drop \"hooks\", hooks/hooks.json loads by default")
 
 # --- report ----------------------------------------------------------------
 if errors:

@@ -1,105 +1,138 @@
 {
-    "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
-    "name": "lx-wnk",
-    "version": "1.5.0",
-    "description": "Specialist sub-agents for AI-assisted development.",
-    "owner": {
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "lx-wnk",
+  "version": "1.5.0",
+  "description": "Specialist sub-agents for AI-assisted development.",
+  "owner": {
+    "name": "Alexander Wink",
+    "email": "git@jinnoflife.com"
+  },
+  "plugins": [
+    {
+      "name": "agents",
+      "description": "All 21 specialist sub-agents for AI-assisted development (full bundle). Subagent types: agents:<name>.",
+      "source": "./",
+      "strict": false,
+      "author": {
         "name": "Alexander Wink",
         "email": "git@jinnoflife.com"
+      },
+      "repository": "https://github.com/lx-wnk/agents",
+      "license": "MIT",
+      "category": "development",
+      "keywords": [
+        "claude-code",
+        "claude-code-plugin",
+        "subagents",
+        "sub-agents",
+        "ai-agents",
+        "agentic",
+        "development"
+      ],
+      "agents": [
+        "./subagents/accessibility.md",
+        "./subagents/agent-tooling.md",
+        "./subagents/analysis.md",
+        "./subagents/architect.md",
+        "./subagents/backend.md",
+        "./subagents/chrome.md",
+        "./subagents/concept.md",
+        "./subagents/database.md",
+        "./subagents/debug.md",
+        "./subagents/devops.md",
+        "./subagents/discovery.md",
+        "./subagents/docs.md",
+        "./subagents/frontend.md",
+        "./subagents/incident.md",
+        "./subagents/performance.md",
+        "./subagents/refactor.md",
+        "./subagents/research.md",
+        "./subagents/review-lite.md",
+        "./subagents/review.md",
+        "./subagents/security.md",
+        "./subagents/testing.md"
+      ]
     },
-    "plugins": [
-        {
-            "name": "agents",
-            "description": "All 21 specialist sub-agents for AI-assisted development (full bundle). Subagent types: agents:<name>.",
-            "source": "./",
-            "author": {
-                "name": "Alexander Wink",
-                "email": "git@jinnoflife.com"
-            },
-            "category": "development",
-            "keywords": ["claude-code", "claude-code-plugin", "subagents", "sub-agents", "ai-agents", "agentic", "development"],
-            "hooks": "./hooks/hooks.json"
-        },
-        {
-            "name": "agents-core",
-            "description": "Core engineering brain: discovery, analysis, architect, concept, research, docs, debug, refactor, agent-tooling. Subagent types: agents-core:<name>.",
-            "source": "./",
-            "strict": false,
-            "author": {
-                "name": "Alexander Wink",
-                "email": "git@jinnoflife.com"
-            },
-            "category": "development",
-            "keywords": ["agents", "core", "architecture", "analysis"],
-            "agents": [
-                "./agents/discovery.md",
-                "./agents/analysis.md",
-                "./agents/architect.md",
-                "./agents/concept.md",
-                "./agents/research.md",
-                "./agents/docs.md",
-                "./agents/debug.md",
-                "./agents/refactor.md",
-                "./agents/agent-tooling.md"
-            ],
-            "hooks": "./hooks/hooks.json"
-        },
-        {
-            "name": "agents-web",
-            "description": "Web and UI specialists: frontend, accessibility, chrome. Subagent types: agents-web:<name>.",
-            "source": "./",
-            "strict": false,
-            "author": {
-                "name": "Alexander Wink",
-                "email": "git@jinnoflife.com"
-            },
-            "category": "development",
-            "keywords": ["agents", "frontend", "accessibility", "web"],
-            "agents": [
-                "./agents/frontend.md",
-                "./agents/accessibility.md",
-                "./agents/chrome.md"
-            ],
-            "hooks": "./hooks/hooks.json"
-        },
-        {
-            "name": "agents-ops",
-            "description": "Build and run specialists: backend, database, devops, incident. Subagent types: agents-ops:<name>.",
-            "source": "./",
-            "strict": false,
-            "author": {
-                "name": "Alexander Wink",
-                "email": "git@jinnoflife.com"
-            },
-            "category": "development",
-            "keywords": ["agents", "backend", "devops", "database"],
-            "agents": [
-                "./agents/backend.md",
-                "./agents/database.md",
-                "./agents/devops.md",
-                "./agents/incident.md"
-            ],
-            "hooks": "./hooks/hooks.json"
-        },
-        {
-            "name": "agents-quality",
-            "description": "Verification specialists: review, review-lite, security, testing, performance. Subagent types: agents-quality:<name>.",
-            "source": "./",
-            "strict": false,
-            "author": {
-                "name": "Alexander Wink",
-                "email": "git@jinnoflife.com"
-            },
-            "category": "development",
-            "keywords": ["agents", "review", "security", "testing"],
-            "agents": [
-                "./agents/review.md",
-                "./agents/review-lite.md",
-                "./agents/security.md",
-                "./agents/testing.md",
-                "./agents/performance.md"
-            ],
-            "hooks": "./hooks/hooks.json"
-        }
-    ]
+    {
+      "name": "agents-core",
+      "description": "Core engineering brain: discovery, analysis, architect, concept, research, docs, debug, refactor, agent-tooling. Subagent types: agents-core:<name>.",
+      "source": "./",
+      "strict": false,
+      "author": {
+        "name": "Alexander Wink",
+        "email": "git@jinnoflife.com"
+      },
+      "repository": "https://github.com/lx-wnk/agents",
+      "license": "MIT",
+      "category": "development",
+      "keywords": ["agents", "core", "architecture", "analysis"],
+      "agents": [
+        "./subagents/discovery.md",
+        "./subagents/analysis.md",
+        "./subagents/architect.md",
+        "./subagents/concept.md",
+        "./subagents/research.md",
+        "./subagents/docs.md",
+        "./subagents/debug.md",
+        "./subagents/refactor.md",
+        "./subagents/agent-tooling.md"
+      ]
+    },
+    {
+      "name": "agents-web",
+      "description": "Web and UI specialists: frontend, accessibility, chrome. Subagent types: agents-web:<name>.",
+      "source": "./",
+      "strict": false,
+      "author": {
+        "name": "Alexander Wink",
+        "email": "git@jinnoflife.com"
+      },
+      "repository": "https://github.com/lx-wnk/agents",
+      "license": "MIT",
+      "category": "development",
+      "keywords": ["agents", "frontend", "accessibility", "web"],
+      "agents": ["./subagents/frontend.md", "./subagents/accessibility.md", "./subagents/chrome.md"]
+    },
+    {
+      "name": "agents-ops",
+      "description": "Build and run specialists: backend, database, devops, incident. Subagent types: agents-ops:<name>.",
+      "source": "./",
+      "strict": false,
+      "author": {
+        "name": "Alexander Wink",
+        "email": "git@jinnoflife.com"
+      },
+      "repository": "https://github.com/lx-wnk/agents",
+      "license": "MIT",
+      "category": "development",
+      "keywords": ["agents", "backend", "devops", "database"],
+      "agents": [
+        "./subagents/backend.md",
+        "./subagents/database.md",
+        "./subagents/devops.md",
+        "./subagents/incident.md"
+      ]
+    },
+    {
+      "name": "agents-quality",
+      "description": "Verification specialists: review, review-lite, security, testing, performance. Subagent types: agents-quality:<name>.",
+      "source": "./",
+      "strict": false,
+      "author": {
+        "name": "Alexander Wink",
+        "email": "git@jinnoflife.com"
+      },
+      "repository": "https://github.com/lx-wnk/agents",
+      "license": "MIT",
+      "category": "development",
+      "keywords": ["agents", "review", "security", "testing"],
+      "agents": [
+        "./subagents/review.md",
+        "./subagents/review-lite.md",
+        "./subagents/security.md",
+        "./subagents/testing.md",
+        "./subagents/performance.md"
+      ]
+    }
+  ]
 }

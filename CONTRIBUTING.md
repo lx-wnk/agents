@@ -6,7 +6,7 @@ fix a routing overlap, or add a well-justified new specialist are all welcome.
 
 ## Scope
 
-This repo distributes agent definitions (`agents/*.md`), plugin metadata
+This repo distributes agent definitions (`subagents/*.md`), plugin metadata
 (`.claude-plugin/`), and the bash hooks under `hooks/`. Keep changes focused on those
 artifacts. Agent design follows one rule above all others: each agent solves exactly one
 clearly defined task.

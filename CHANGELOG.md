@@ -8,6 +8,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Group plugins `agents-core`, `agents-web`, `agents-ops` and `agents-quality`
+  failed to load ("conflicting manifests"), and the full `agents` bundle loaded
+  only partly because entries set a `hooks` file path. Agent files move from
+  `agents/` to `subagents/`, `.claude-plugin/plugin.json` is removed (its
+  `repository` and `license` move into the marketplace entries), every entry
+  sets `strict: false` with an explicit `agents` list, and the `hooks` field is
+  dropped since `hooks/hooks.json` loads by default. Each group now loads only
+  its own agents. `validate_repo.py` checks these invariants.
+
 ### Added
 
 - `review-lite` agent (1.0.0): correctness-only reviewer for diffs under 300
