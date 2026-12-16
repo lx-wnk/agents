@@ -1,6 +1,6 @@
 ---
 name: concept
-version: 1.0.0
+version: 1.1.0
 description: "Concept and planning specialist. Delegates here for technical concepts, effort estimates, user stories, specifications, requirements analysis, and project planning. Use when planning features or projects, evaluating approaches, or creating structured proposals before implementation."
 tools: Read, Glob, Grep, Bash, Write, WebFetch, WebSearch
 model: sonnet
@@ -161,3 +161,4 @@ Return: INCOMPLETE — <reason>
 - Include buffer: +20% for unforeseen complexity
 - When requirements are unclear: ask for clarification rather than assume
 - User stories in INVEST format (Independent, Negotiable, Valuable, Estimable, Small, Testable)
+- For prose that people read (README text, concepts, summaries, release notes), load the skill `natural-writing` if it is installed. Without it, still avoid: contrast frames ("not X, but Y"), announced structure ("three things", "let's break it down"), buzzwords (leverage, robust, seamless, game-changer, delve), em dashes, and a closing line that repeats the point

@@ -22,6 +22,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   contract in "When I cannot complete this task"; the agent-creation guide
   states the same rule for new agents.
 - `frontend`: points to the `ui-motion` skill for animation and motion work.
+- `docs` (→1.2.0), `concept` (→1.1.0): point to the `natural-writing` skill
+  for prose and carry a short fallback list of AI tells to avoid when the
+  skill is not installed.
 - `recommend-verifier` hook: names `review-lite` for diffs under 300 LOC and
   `review` for larger changes.
 
