@@ -21,7 +21,7 @@ disclosure timeline.
 
 ## Scope
 
-This repo ships agent definitions (`agents/*.md`) and bash hooks (`hooks/`). The most
+This repo ships agent definitions (`subagents/*.md`) and bash hooks (`hooks/`). The most
 relevant classes of issue to flag:
 
 - A read-only agent (`review`, `security`, `analysis`, `research`) able to mutate state —

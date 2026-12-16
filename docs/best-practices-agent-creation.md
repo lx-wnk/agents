@@ -249,7 +249,7 @@ Tool descriptions are tokens too. An agent that loads 30 MCP tools at startup pa
 
 ### Plugin Grouping (Description Footprint)
 
-Every installed agent contributes its `description` to the routing context each session. A 21-agent bundle is 21 description blocks the orchestrator pays for on every turn — a fixed context tax before any work begins. To bound it, this marketplace ships the full `agents` bundle plus four opt-in subset plugins — `agents-core`, `agents-web`, `agents-ops`, `agents-quality` — each exposing only its slice via the marketplace entry's `agents:` array (`strict: false`, `source: "./"`, one shared repo, no file duplication). Users install only the groups they need. The subagent_type namespace is `<plugin>:<name>`, so `agents:frontend` (full bundle) and `agents-web:frontend` (web group) both resolve — existing names stay stable while the footprint becomes opt-in.
+Every installed agent contributes its `description` to the routing context each session. A 21-agent bundle is 21 description blocks the orchestrator pays for on every turn — a fixed context tax before any work begins. To bound it, this marketplace ships the full `agents` bundle plus four opt-in subset plugins — `agents-core`, `agents-web`, `agents-ops`, `agents-quality` — each exposing only its slice via the marketplace entry's `agents:` array (`strict: false`, `source: "./"`, one shared repo, no file duplication). Three constraints keep this loadable: the repo has no `.claude-plugin/plugin.json` (Claude Code rejects a `strict: false` entry that sets components when one exists), agent files live in `subagents/` rather than `agents/` (an `agents/` folder is auto-loaded into every plugin on top of the listed paths), and entries carry no `hooks` path (`hooks/hooks.json` loads by default). `scripts/validate_repo.py` enforces all three. Users install only the groups they need. The subagent_type namespace is `<plugin>:<name>`, so `agents:frontend` (full bundle) and `agents-web:frontend` (web group) both resolve — existing names stay stable while the footprint becomes opt-in.
 
 ### Compaction & Memory
 
@@ -307,7 +307,7 @@ mcpServers:
   - context7
 ```
 
-Always document the required server in prose at the top of the prompt too (see `agents/chrome.md` for a reference). That way users know what to install before invoking the agent.
+Always document the required server in prose at the top of the prompt too (see `subagents/chrome.md` for a reference). That way users know what to install before invoking the agent.
 
 ### Hooks as Deterministic Gates
 
