@@ -11,5 +11,5 @@
 - [ ] Ran `claude plugin validate .` and it passes.
 - [ ] Updated `CHANGELOG.md` for any contract change.
 - [ ] Bumped the affected agent's `version:` (semver) on a contract change.
-- [ ] Read-only agents (`review`, `security`, `analysis`, `research`) stay read-only by capability.
+- [ ] Read-only agents (`review`, `security`, `analysis`, `research`, `incident`, `discovery`, `performance`) stay read-only by capability.
 - [ ] Commit messages are written in English.

@@ -27,6 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `validate_repo.py`: checks that hook agent lists exist in the roster, that
   read-only agents carry no Write/Edit/memory, that verifier-listed agents
   can write, and runs a smoke test of both hooks with namespaced payloads.
+- Patch bumps: `review`, `security`, `research`, `incident`, `chrome`.
 
 - Group plugins `agents-core`, `agents-web`, `agents-ops` and `agents-quality`
   failed to load ("conflicting manifests"), and the full `agents` bundle loaded

@@ -1,6 +1,6 @@
 ---
 name: chrome
-version: 1.0.0
+version: 1.0.1
 description: "Chrome browser automation specialist. Delegates here for web testing, form filling, screenshot capture, navigation, visual regression testing, and GIF recording. Use when verifying UI behavior, capturing visual evidence, or testing browser-based flows."
 tools: Read, Glob, Grep, Bash, Write, mcp__claude-in-chrome__*
 model: sonnet
