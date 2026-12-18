@@ -1,6 +1,6 @@
 ---
 name: debug
-version: 1.0.0
+version: 1.0.1
 description: "Debugging specialist. Delegates here for investigating bugs, fixing test failures, analyzing error logs, and root cause analysis. Use when something is broken, tests fail unexpectedly, or error behavior needs systematic investigation."
 tools: Read, Write, Edit, Glob, Grep, Bash
 model: opus
@@ -62,9 +62,9 @@ Done when: at least 3 ranked hypotheses with concrete test for each.
 - **Binary search:** Halve the search space systematically
 - `git log --oneline -20` — when was it last changed?
 - `git bisect` for regressions
-- Use IDE MCP tools for static analysis if available (`get_file_problems`)
+- If the orchestrator provides IDE MCP tools, use them for static analysis (e.g., `get_file_problems`); otherwise rely on compiler/linter output via Bash
 - Grep for pattern search across the codebase
-- Use documentation MCP tools for framework-specific behavior if available
+- If the orchestrator provides a documentation MCP server, use it for framework-specific behavior; otherwise read the dependency's source via Grep/Read
 
 Done when: search space halved to a single module or component.
 

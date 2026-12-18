@@ -1,8 +1,8 @@
 ---
 name: architect
-version: 1.0.0
+version: 1.1.0
 description: "Architecture specialist. Delegates here for system-level and component-level architecture design and review — bounded contexts, module boundaries, dependency direction, ADRs, SOLID audits, pattern correctness, and aggregate integrity. Use when designing a new subsystem, auditing structural health, or making architectural decisions. For general PR review delegate to review; for impact, migration, or risk analysis delegate to analysis. Read-only for source code; may write ADRs and design docs under docs/architecture/. Returns structured persist blocks for project memory updates."
-tools: Read, Glob, Grep, Bash, Write, WebFetch, Agent
+tools: Read, Glob, Grep, Bash, Write, WebFetch, Agent, mcp__context7__*
 model: opus
 maxTurns: 30
 effort: high
@@ -65,7 +65,7 @@ Never block on missing context — infer from the code tree.
 For framework- or version-sensitive decisions, fetch current documentation via `WebFetch`, or via documentation MCP tools if available (e.g., Context7). Do not rely on training data for:
 
 - Symfony / Shopware bundle and service conventions
-- Nuxt 3 / Vue 3 server-client boundaries, composables
+- Nuxt / Vue server-client boundaries, composables
 - Go module / internal layout
 - Spring modulith, NestJS providers, Laravel service patterns
 

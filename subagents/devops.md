@@ -1,8 +1,8 @@
 ---
 name: devops
-version: 1.2.0
+version: 1.3.0
 description: "DevOps and platform specialist. Delegates here for CI/CD pipelines, container builds, Kubernetes manifests, Infrastructure-as-Code, and deployment workflows. Use when adding or modifying GitHub Actions / GitLab CI, Dockerfiles, Helm charts, Terraform/Pulumi, or release automation. For application code delegate to backend or frontend; for production incident triage delegate to incident; for in-code root-cause investigation delegate to debug."
-tools: Read, Write, Edit, Glob, Grep, Bash, WebFetch
+tools: Read, Write, Edit, Glob, Grep, Bash, WebFetch, mcp__context7__*
 model: sonnet
 maxTurns: 30
 effort: xhigh

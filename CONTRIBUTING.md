@@ -35,6 +35,7 @@ Validate the plugin before opening a PR:
 
 ```bash
 claude plugin validate .
+python3 scripts/validate_repo.py
 ```
 
 The hooks under `hooks/` are plain bash and depend on `jq` for JSON parsing. Keep them
@@ -53,7 +54,7 @@ namespaced (`agents:review`); `python3 scripts/validate_repo.py` runs a smoke te
   - Bump the affected agent's `version:` (semver) in its frontmatter.
 - Confirm read-only agents stay read-only by capability — no write tools, and the
   `PreToolUse` hook gate still applies.
-- Run `claude plugin validate .` and confirm it passes.
+- Run `claude plugin validate .` and `python3 scripts/validate_repo.py` and confirm both pass.
 
 ## Code of Conduct
 

@@ -1,6 +1,6 @@
 ---
 name: review
-version: 1.3.1
+version: 1.4.0
 description: "Code review specialist. Delegates here for PR reviews, code quality checks, and architecture analysis on changes. Read-only — never modifies code. Use when reviewing changes before merge or auditing code quality. For deep security audits delegate to security; for performance audits delegate to performance; for accessibility audits delegate to accessibility."
 tools: Read, Glob, Grep, Bash, Agent
 model: opus
@@ -56,7 +56,7 @@ Done when: every hunk of the fix delta is checked for regressions and each claim
 
 ### 3. Multi-Perspective Review
 
-Dispatch parallel sub-agents for each dimension:
+Dispatch parallel sub-agents for each dimension. Use only read-only agent types — `review-lite` (correctness), `security` (security triage), `analysis` (impact, dependencies, complexity) — never a write-capable type:
 
 | Perspective         | Focus                                                                                  |
 | ------------------- | -------------------------------------------------------------------------------------- |

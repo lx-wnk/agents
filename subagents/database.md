@@ -1,8 +1,8 @@
 ---
 name: database
-version: 1.1.0
+version: 1.2.0
 description: "Database specialist. Delegates here for schema design, migrations, indexing, query optimization, and data-model evolution. Use when adding or altering database schemas, writing migrations, optimizing slow queries, or designing data models. For application business logic delegate to backend; for runtime profiling delegate to performance."
-tools: Read, Write, Edit, Glob, Grep, Bash, WebFetch
+tools: Read, Write, Edit, Glob, Grep, Bash, WebFetch, mcp__context7__*
 model: sonnet
 maxTurns: 30
 effort: xhigh

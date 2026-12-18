@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the ac-agents plugin are documented in this file.
+All notable changes to the agents plugin are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
@@ -57,6 +57,36 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   skill is not installed.
 - `recommend-verifier` hook: names `review-lite` for diffs under 300 LOC and
   `review` for larger changes.
+- MCP references: `backend`, `database`, `devops`, `frontend`, `research` and
+  `architect` gain `mcp__context7__*` in `tools` (minor bumps) so the
+  documentation lookups their prompts describe work. `testing`, `debug`,
+  `docs`, `concept`, `security` and `incident` word unnamed MCP servers as
+  "if the orchestrator provides …" with a fallback; the guide notes both cases.
+- Agents without the `Agent` tool (`frontend`, `backend`, `accessibility`,
+  `agent-tooling`) recommend dispatches to the orchestrator instead of
+  dispatching; `review` names the read-only sub-agent types it may spawn
+  (`review-lite`, `security`, `analysis`).
+- `security` (→1.2.0): vulnerability-class table mapped to OWASP Top 10:2025
+  and extended with misconfiguration, insecure design and exceptional
+  conditions. `accessibility`: WCAG 2.2 (not 3.0); `architect`: Nuxt / Vue;
+  `agent-tooling`: describes `agents/` and explicit `agents` lists, `version`
+  as repo metadata.
+- Guide: field list no longer hard-codes a count, adds `autoCompactWindow`,
+  `omitClaudeMd`, `experimental.cacheTtl`, notes `initialPrompt` is ignored for
+  plugin agents, drops model version numbers (provider alias variance noted),
+  corrects the required-MCP guidance for plugin agents, and fixes the
+  disambiguation tables (`accessibility`, `chrome`, `concept` write-capable;
+  `research` read-only).
+- README and integration doc: plugin renamed from "AC Agents" to "Agents";
+  agents need no Agent-Context but read `.agent-context/` when present;
+  persist blocks are validated by the orchestrator, not by this plugin;
+  `agents:<name>` example, all four group install lines, full bundle and
+  groups are mutually exclusive.
+- CI: `actions/checkout` and `actions/setup-python` → v7. CONTRIBUTING lists
+  `python3 scripts/validate_repo.py`.
+- Version bumps: `architect`, `backend`, `database`, `devops`, `frontend`,
+  `research`, `review`, `security` (minor); `accessibility`, `agent-tooling`,
+  `concept`, `debug`, `docs`, `incident`, `testing` (patch).
 
 ---
 

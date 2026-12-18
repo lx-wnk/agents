@@ -38,7 +38,7 @@ effort: medium
 
 ### Field Reference (grouped by purpose)
 
-The official spec lists 16 fields. Group them by purpose to know which apply to which agent type.
+The official spec lists these fields; the set grows between Claude Code releases, so check the [subagents reference](https://code.claude.com/docs/en/sub-agents) for the current list. Group them by purpose to know which apply to which agent type.
 
 #### Identity
 
@@ -63,7 +63,7 @@ Use `disallowedTools` for read-mostly agents that need many MCP tools — listin
 | Field      | Description                                                                  |
 | ---------- | ---------------------------------------------------------------------------- |
 | `model`    | `fable` / `opus` / `sonnet` / `haiku` / `inherit` (default). See table below  |
-| `effort`   | `low` / `medium` / `high` / `xhigh` / `max` — token budget and reasoning depth. This repo uses `xhigh` (between `high` and `max`) for deep-reasoning and coding/agentic roles (`debug`, `incident`, `performance`, `refactor`, `backend`, `frontend`, `database`, `devops`, `testing`, `agent-tooling`); `xhigh` is Anthropic's recommended effort for coding/agentic work on the current models (Opus 4.8 / Sonnet 5) |
+| `effort`   | `low` / `medium` / `high` / `xhigh` / `max` — token budget and reasoning depth. This repo uses `xhigh` (between `high` and `max`) for deep-reasoning and coding/agentic roles (`debug`, `incident`, `performance`, `refactor`, `backend`, `frontend`, `database`, `devops`, `testing`, `agent-tooling`); `xhigh` is Anthropic's recommended effort for coding/agentic work on the current models. On Bedrock/Vertex an alias can resolve to an older model without `xhigh` — see Model Selection |
 | `maxTurns` | Realistic ceiling. Too high = runaway costs; too low = premature termination |
 
 #### Permissions & Isolation
@@ -80,7 +80,10 @@ Use `disallowedTools` for read-mostly agents that need many MCP tools — listin
 | ---------- | ----------------------------------------------------------------------------------------------------------------- |
 | `memory`   | `user` / `project` / `local`. Persistent knowledge directory (`.claude/agent-memory/<name>/` for `project`). Enables cross-session learning. **Adds Read, Write and Edit to the agent's tools** (usable outside the memory dir too), so never set it on a read-only agent |
 | `skills`   | List of skills to preload into the agent's startup context (different from invoking via the Skill tool at runtime) |
-| `initialPrompt` | Auto-submitted first turn when the agent is run as the main agent (e.g. `claude --agent <name>`)             |
+| `initialPrompt` | Auto-submitted first turn when the agent is run as the main agent (e.g. `claude --agent <name>`). Ignored for plugin agents |
+| `autoCompactWindow` | Lower the auto-compact window for this agent to a token count of `100000` or more                        |
+| `omitClaudeMd` | `true` starts the agent without the user/project/local `CLAUDE.md` files in its initial context — for agents that take everything from the delegation prompt |
+| `experimental.cacheTtl` | `5m` or `1h` prompt-cache lifetime for this agent's requests. Experimental; read only from agent files |
 
 #### Lifecycle (advanced)
 
@@ -91,10 +94,11 @@ Use `disallowedTools` for read-mostly agents that need many MCP tools — listin
 
 ### Plugin-Agent Considerations
 
-All 16 frontmatter fields are technically valid for plugin-distributed agents, but they differ in how cleanly they compose with the user's environment:
+Most frontmatter fields are valid for plugin-distributed agents (four are ignored, see below), but they differ in how cleanly they compose with the user's environment:
 
-- **`hooks`, `mcpServers`, and `permissionMode` are ignored for plugin-shipped agents** — a security restriction in current Claude Code (see the [subagents reference](https://code.claude.com/docs/en/sub-agents#choose-the-subagent-scope) and [plugins reference](https://code.claude.com/docs/en/plugins-reference#agents)). These fields silently have no effect when the agent loads from a plugin. The supported levers and workarounds:
+- **`hooks`, `mcpServers`, and `permissionMode` are ignored for plugin-shipped agents** — a security restriction in current Claude Code (see the [subagents reference](https://code.claude.com/docs/en/sub-agents#choose-the-subagent-scope) and [plugins reference](https://code.claude.com/docs/en/plugins-reference#agents)). These fields silently have no effect when the agent loads from a plugin; `initialPrompt` is ignored there too (it only applies to a main-session agent). The supported levers and workarounds:
   - **Required MCP server** (e.g. `chrome` → `claude-in-chrome`): document it in the agent's prose, have the orchestrator/user provide the server at session level, and grant its tools in the `tools` allowlist (`mcp__claude-in-chrome__*`) — an allowlist without that entry hides the server's tools from the agent. The `mcpServers:` frontmatter field still applies on the non-plugin path (the agent file copied into `.claude/agents/`), so keep it for that case but do not depend on it in plugin distribution.
+  - **Optional MCP server with a fixed name** (e.g. `context7`): grant it the same way (`mcp__context7__*` in `tools`); without the entry the prose reference is dead. When the server name is not fixed (observability, note-taking, scanners), word the prose as "if the orchestrator provides an X MCP server, use it; otherwise …" instead of adding tools.
   - **Lifecycle gate** (block write-shaped Bash on a read-only agent; run a verifier when a write-agent finishes): ship it at **plugin level** via a `hooks/hooks.json` referenced from the manifest, and scope it by the agent type the hook receives. Plugin agents arrive namespaced (`agents:review`), so strip the prefix before matching. See `hooks/` in this repo: `deny-write-bash.sh` (PreToolUse read-only gate) and `recommend-verifier.sh` (PostToolUse on `Agent`: verifier reminder for the orchestrator; SubagentStop context would reach only the subagent).
   - **Per-agent permission tuning**: prefer the `tools` allowlist (which IS honored for plugin agents) over `permissionMode`. To make a read-only agent read-only *by capability* rather than convention, drop write tools from `tools` and gate `Bash` with the plugin-level hook above.
 
@@ -129,7 +133,7 @@ Patterns for good descriptions:
 | `sonnet` | Well-defined tasks, code generation, documentation                          | Fast, affordable            |
 | `haiku`  | Quick read-only tasks, classification, simple lookups                       | Very fast, very affordable  |
 
-The `model` field takes a **tier alias**, not a dated model ID. Each alias resolves to the newest model in that family, so agents track model releases automatically without edits — as of this writing `fable`→Fable 5, `opus`→Opus 4.8, `sonnet`→Sonnet 5, `haiku`→Haiku 4.5. Prefer aliases over pinned IDs precisely so they never go stale.
+The `model` field takes a **tier alias**, not a dated model ID. Each alias resolves to the newest model in that family, so agents track model releases automatically without edits — see the [model configuration docs](https://code.claude.com/docs/en/model-config) for what each alias currently points to. On Bedrock/Vertex an alias can resolve to an older model (e.g. Sonnet 4.5 / Haiku 4.5) that lacks `xhigh` effort, so check the provider's mapping before relying on `xhigh` there (pin a version via the matching `ANTHROPIC_DEFAULT_*_MODEL` environment variable if needed). Prefer aliases over pinned IDs precisely so they never go stale.
 
 Rule of thumb: Choose the weakest model that reliably fulfills the task. `fable` is a deliberate opt-in for the hardest roles only — do not reflexively raise agents to it; its premium pricing rarely pays off over `opus` for well-scoped work.
 
@@ -140,7 +144,7 @@ Rule of thumb: Choose the weakest model that reliably fulfills the task. `fable`
 model: fable   # was: opus
 ```
 
-The alias resolves to the newest Fable model (currently Fable 5). Do this only for a role where a wrong result is genuinely costly (e.g. a bespoke `debug`/`incident` variant on an intractable production issue), and record the rationale in this file's tiering paragraph and the `CHANGELOG` — the same single-sourcing rule as every other tier. No agent in this repo ships on `fable`; the tier is documented and callable but intentionally unused by default.
+The alias resolves to the newest Fable model. Do this only for a role where a wrong result is genuinely costly (e.g. a bespoke `debug`/`incident` variant on an intractable production issue), and record the rationale in this file's tiering paragraph and the `CHANGELOG` — the same single-sourcing rule as every other tier. No agent in this repo ships on `fable`; the tier is documented and callable but intentionally unused by default.
 
 Keep the tiering rationale documented centrally — here and in the `CHANGELOG` — rather than as a per-agent frontmatter comment, so it stays single-sourced and cannot drift across 21 files. Current tiers in this repo: `opus` for deep-reasoning roles (architect, review, security, incident, debug), `haiku` for light prose (docs), `sonnet` for the well-defined build and analysis roles and for `review-lite` (small-diff correctness checks). Resist reflexively assigning `opus` to a role just because it feels important — measurement-driven roles (performance) and behavior-preserving roles (refactor) run fine on `sonnet`. `fable` is reserved for the hardest roles as a documented opt-in and is not assigned by default in any agent.
 
@@ -297,10 +301,10 @@ End every agent with a `## When I cannot complete this task` section ending in `
 For **optional** MCP integrations (the agent works without the server but benefits when present), phrase usage conditionally:
 
 ```markdown
-Use documentation MCP tools if available (e.g., context7) for framework lookups.
+If the orchestrator provides a documentation MCP server (e.g., context7), use it for framework lookups; otherwise use WebFetch.
 ```
 
-For **required** MCP integrations (the agent cannot do its job without the server), hard-scope it via the `mcpServers` frontmatter field — including in plugin-distributed agents. This keeps tool descriptions out of the parent context and makes the requirement explicit:
+For **required** MCP integrations (the agent cannot do its job without the server), hard-scope it via the `mcpServers` frontmatter field. This keeps tool descriptions out of the parent context and makes the requirement explicit. Plugin-distributed agents ignore `mcpServers`: there, grant the server's tools via `mcp__<server>__*` in `tools` and document the requirement in prose.
 
 ```yaml
 mcpServers:
@@ -478,11 +482,13 @@ These agents have overlapping scopes — use this matrix to route correctly.
 | `review` | Is this change safe to merge? | Findings report | Don't use for deep security or performance audits — those have dedicated agents |
 | `review-lite` | Does this small diff have a correctness gap? | Correctness findings | Don't use for diffs of 300 LOC or more, or for style/architecture review — that is `review` |
 | `security` | What attacks are possible against this? | Security audit with severity and threat paths | Don't use for general code quality — that is `review` |
+| `research` | What do the sources say, and which option fits? | Sourced comparison or recommendation | Don't use for impact or risk analysis of this codebase — that is `analysis` |
 | `analysis` | What is the blast radius / risk / complexity? | Risk, impact, or debt report | Don't use when you need a design recommendation — analysis informs, architect decides |
 | `discovery` | What does this codebase do? | Codebase map | Don't use for reviewing specific changes — use for onboarding and orientation |
 | `performance` | Where is the bottleneck? | Profiling report with measurements | Don't use without a measurable problem — start with `analysis` |
-| `accessibility` | Does this work for all users? | WCAG audit with SC references | Don't use for general UI work — that is `frontend` |
 | `incident` | How do we restore production now? | Triage + timeline + ranked mitigation options + postmortem stub | Don't use for offline bug investigation — that is `debug` |
+
+`architect` writes only ADRs and design docs, never source.
 
 ### Write-capable / Implementation
 
@@ -497,6 +503,9 @@ These agents have overlapping scopes — use this matrix to route correctly.
 | `debug` | Find and fix the root cause | Fix + regression test | Don't use for new features or refactors |
 | `docs` | Document what is not obvious from code | READMEs, ADRs, changelogs | Don't use for architectural decisions — use `architect` |
 | `agent-tooling` | Configure Claude Code itself | Subagents, skills, hooks, commands, plugin/marketplace manifests | Don't use for application code or prose docs — those are `backend`/`frontend` and `docs` |
+| `accessibility` | Does this work for all users? | WCAG audit with SC references, in-place a11y fixes | Don't use for general UI work — that is `frontend` |
+| `chrome` | Does it work in a real browser? | Screenshots, GIFs, test-flow results | Don't use for static code audits — and not without the `claude-in-chrome` MCP server |
+| `concept` | What should we build, and how much work is it? | Concept doc, estimates, user stories | Don't use for architecture decisions (`architect`) or implementation |
 
 ### Decision Rules
 
@@ -528,7 +537,7 @@ A typical implementation flow: `discovery` → `analysis` → `architect` → `b
 
 ### Anthropic — Claude Code & Skills
 
-- [Create custom subagents](https://code.claude.com/docs/en/sub-agents) — Full frontmatter reference (16 fields)
+- [Create custom subagents](https://code.claude.com/docs/en/sub-agents) — Full frontmatter reference
 - [Orchestrate teams of Claude Code sessions](https://code.claude.com/docs/en/agent-teams) — Agent Teams primitive
 - [Extend Claude with skills](https://code.claude.com/docs/en/skills) — Skill packaging
 - [Agent Skills overview](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) — Skills vs Subagents
