@@ -1,10 +1,10 @@
 # Integration with Agent-Context
 
-This document explains how to use the `ac-agents` plugin together with the [Agent-Context](https://github.com/lx-wnk/Agent-Context) framework.
+This document explains how to use the `agents` plugin together with the [Agent-Context](https://github.com/lx-wnk/Agent-Context) framework.
 
 ## Overview
 
-The `ac-agents` plugin provides specialist sub-agents that are **fully decoupled** from `.agent-context/`. Agents detect the tech stack from project manifests and receive project context via the delegating prompt — not by reading layer files directly.
+The `agents` plugin provides specialist sub-agents that need no Agent-Context. Agents detect the tech stack from project manifests and receive project context via the delegating prompt; when `.agent-context/` exists, they read it as an optional source of context.
 
 This means:
 - The agents work in ANY project, with or without Agent-Context installed
@@ -31,7 +31,7 @@ Relevant decisions: [from decisions.json]
 [specific task]
 ```
 
-The specialist does not know about `.agent-context/` — you must provide context explicitly.
+Agents read `.agent-context/` only as an optional fallback — inject the context explicitly so the specialist does not depend on it.
 
 ### What Context to Include
 
@@ -90,7 +90,7 @@ Append the content to the specified memory file under `.agent-context/`.
 
 ### Schema and Allowed Paths
 
-All persist blocks are validated against [`schemas/persist-block.schema.json`](../schemas/persist-block.schema.json) (JSON Schema draft-07). Two block types exist: `adr` and `memory-update`. The orchestrator MUST reject any block that fails schema validation rather than applying it.
+The orchestrator should validate persist blocks against [`schemas/persist-block.schema.json`](../schemas/persist-block.schema.json) (JSON Schema draft-07); no code in this plugin does so. Two block types exist: `adr` and `memory-update`. The orchestrator MUST reject any block that fails schema validation rather than applying it.
 
 **`adr` fields:**
 

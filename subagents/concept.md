@@ -1,6 +1,6 @@
 ---
 name: concept
-version: 1.1.0
+version: 1.1.1
 description: "Concept and planning specialist. Delegates here for technical concepts, effort estimates, user stories, specifications, requirements analysis, and project planning. Use when planning features or projects, evaluating approaches, or creating structured proposals before implementation."
 tools: Read, Glob, Grep, Bash, Write, WebFetch, WebSearch
 model: sonnet
@@ -46,7 +46,7 @@ Done when: all open questions answered and current state understood.
 ### 3. Research
 
 - Use WebSearch for market analysis, best practices, competitor solutions
-- Use documentation MCP tools if available for technical framework docs
+- If the orchestrator provides a documentation MCP server, use it for technical framework docs; otherwise WebFetch
 - Check existing patterns in codebase via Grep/Glob
 
 Done when: at least 2 independent sources consulted per key decision point.
@@ -67,7 +67,7 @@ Done when: concept document created following the output template.
 
 ### 6. Documentation
 
-- Save to note-taking MCP if available (e.g., Obsidian)
+- If the orchestrator provides a note-taking MCP server (e.g., Obsidian), save there
 - Otherwise: as markdown file in the project under `docs/concepts/`
 - Use consistent structure
 

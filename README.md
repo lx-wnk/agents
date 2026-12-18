@@ -1,4 +1,4 @@
-# AC Agents
+# Agents
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![CI](https://img.shields.io/github/actions/workflow/status/lx-wnk/agents/validate.yml?branch=main)](https://github.com/lx-wnk/agents/actions/workflows/validate.yml) [![Release](https://img.shields.io/github/v/release/lx-wnk/agents)](https://github.com/lx-wnk/agents/releases) [![Claude Code Plugin](https://img.shields.io/badge/Claude%20Code-Plugin-7c3aed)](https://github.com/lx-wnk/agents)
 
@@ -23,7 +23,7 @@ claude plugin install agents@lx-wnk
 Once installed, agents are available as `subagent_type` in the `Agent` tool:
 
 ```
-subagent_type: "analysis"   # or backend, frontend, debug, etc.
+subagent_type: "agents:analysis"   # or agents:backend, agents:frontend, agents:debug, etc.
 ```
 
 ## Agents
@@ -57,7 +57,7 @@ subagent_type: "analysis"   # or backend, frontend, debug, etc.
 You delegate a task to a `subagent_type`; the agent runs isolated and returns just the result.
 
 1. **Route** — pick the specialist by `subagent_type` (or let the orchestrator match the task to an agent's description).
-2. **Detect** — the agent reads the tech stack from project manifests (`package.json`, `composer.json`, `go.mod`, …). No dependency on the Agent-Context framework — agents work in any project.
+2. **Detect** — the agent reads the tech stack from project manifests (`package.json`, `composer.json`, `go.mod`, …). No Agent-Context framework needed — agents work in any project.
 3. **Run** — it does the one job in its own context, with only its declared tools.
 4. **Return** — source and docs are written directly; project-memory and decision-log updates come back as structured `persist:` blocks for the orchestrator to place (see Design Principles).
 
@@ -78,17 +78,21 @@ The `subagent_type` namespace is `<plugin>:<name>`, so existing `agents:<name>` 
 ```bash
 claude plugin marketplace add https://github.com/lx-wnk/agents
 claude plugin install agents@lx-wnk          # full bundle
+claude plugin install agents-core@lx-wnk     # core engineering specialists only
 claude plugin install agents-web@lx-wnk      # web specialists only
+claude plugin install agents-ops@lx-wnk      # backend/ops specialists only
 claude plugin install agents-quality@lx-wnk  # verification specialists only
 ```
+
+Install either the full `agents` bundle or the groups, not both — the plugin-level hooks would run twice.
 
 Read-only agents (`review`, `security`, `analysis`, `research`, `incident`, `discovery`, `performance`) are enforced read-only by a plugin-level `PreToolUse` hook that blocks write-shaped Bash. A `PostToolUse` hook on the `Agent` tool reminds the orchestrator to dispatch an independent verifier — never the authoring agent — after a write-capable agent returns. Both hooks match the bare agent name, so they work for `agents:<name>` and every group namespace.
 
 ## Design Principles
 
-**Zero coupling to `.agent-context/`** — Agents detect tech stack from project manifests and receive project context via the delegating prompt. They work in any project without requiring the Agent-Context framework.
+**No Agent-Context required** — Agents detect tech stack from project manifests and receive project context via the delegating prompt. They work in any project without the Agent-Context framework; when `.agent-context/` exists, they read it as an optional source of context.
 
-**Persist block protocol** — For project-memory and decision-log updates (ADRs, lessons), write-coupled agents (`architect`, `docs`) return structured `persist:` blocks instead of writing those memory files themselves, so the orchestrator decides where the data lands. Source code and ordinary docs are still written directly via the agents' Write/Edit tools — the protocol covers only memory artifacts. Persist blocks are validated against `schemas/persist-block.schema.json` (typed fields, allowed target paths under `memory/` or `docs/`, no path traversal).
+**Persist block protocol** — For project-memory and decision-log updates (ADRs, lessons), write-coupled agents (`architect`, `docs`) return structured `persist:` blocks instead of writing those memory files themselves, so the orchestrator decides where the data lands. Source code and ordinary docs are still written directly via the agents' Write/Edit tools — the protocol covers only memory artifacts. The orchestrator should validate persist blocks against `schemas/persist-block.schema.json` (typed fields, allowed target paths under `memory/` or `docs/`, no path traversal).
 
 ## Usage with Agent-Context
 

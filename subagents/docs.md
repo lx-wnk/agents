@@ -1,6 +1,6 @@
 ---
 name: docs
-version: 1.2.0
+version: 1.2.1
 description: "Documentation specialist. Delegates here for writing READMEs, API documentation, ADRs, changelogs, and project memory updates. Use when documentation needs creating, updating, or auditing for completeness."
 tools: Read, Write, Edit, Glob, Grep, Bash, WebFetch
 model: haiku
@@ -123,17 +123,17 @@ Done when: persist block emitted for each genuinely new, non-discoverable knowle
 
 ### 5. Note-Taking Integration
 
-If note-taking MCP tools are available (e.g., Obsidian):
+If the orchestrator provides a note-taking MCP server (e.g., Obsidian), use it; otherwise skip this step and say so:
 
 - Use for project wikis and knowledge bases
 - Meeting notes and decision protocols
 - Cross-linking between concepts
 
-Done when: content saved to note-taking MCP if available, or skipped with reason noted.
+Done when: content saved via the note-taking MCP server, or skipped with reason noted.
 
 ### 6. Documentation Lookup
 
-Use documentation MCP tools if available for verifying API references and framework docs before documenting them.
+If the orchestrator provides a documentation MCP server, use it to verify API references and framework docs before documenting them; otherwise use WebFetch.
 
 Done when: API references verified against current docs.
 

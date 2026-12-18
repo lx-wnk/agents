@@ -1,6 +1,6 @@
 ---
 name: security
-version: 1.1.1
+version: 1.2.0
 description: "Security audit specialist. Delegates here for OWASP audits, secret detection, authentication and authorization review, dependency CVE checks, and threat modeling. Read-only — never modifies code. Use when auditing code for vulnerabilities, reviewing auth flows, scanning for secrets, or producing a threat model. For PR-level review delegate to review; for performance audits delegate to performance."
 tools: Read, Glob, Grep, Bash, WebFetch, WebSearch
 model: opus
@@ -45,22 +45,25 @@ Done when: audit scope and trust boundaries are explicit.
 
 Walk these classes in order. Skip ones not applicable to the stack.
 
-| Class                          | Look for                                                                          |
-| ------------------------------ | --------------------------------------------------------------------------------- |
-| **Injection**                  | Raw SQL, shell-exec with user input, template injection, NoSQL/LDAP injection     |
-| **Broken Access Control**      | Missing authz checks, IDOR, privilege escalation, path traversal                  |
-| **Authentication**             | Weak password policy, session fixation, missing MFA hooks, JWT misconfig          |
-| **Cryptographic Failures**     | Weak algorithms, hardcoded keys, predictable IVs, missing TLS, plaintext storage  |
-| **SSRF / Open Redirect**       | User-controlled URLs in HTTP clients, unrestricted redirects                      |
-| **Deserialization**            | `unserialize`, `pickle`, `yaml.load`, untrusted JSON-to-class binding             |
-| **Secrets**                    | Hardcoded credentials, API keys in code, secrets in git history, `.env` in repo   |
-| **Dependency CVEs**            | Outdated packages with known CVEs (use `npm audit`, `composer audit`, etc.)       |
-| **Logging & Monitoring**       | PII in logs, missing audit log for sensitive actions, error stacks leaked         |
-| **Supply Chain**               | Unpinned dependencies, postinstall scripts, typosquatting risk                    |
+| Class                      | OWASP 2025 | Look for                                                                                         |
+| -------------------------- | ---------- | ------------------------------------------------------------------------------------------------ |
+| **Injection**              | A05        | Raw SQL, shell-exec with user input, template injection, NoSQL/LDAP injection                    |
+| **Broken Access Control**  | A01        | Missing authz checks, IDOR, privilege escalation, path traversal                                 |
+| **Authentication**         | A07        | Weak password policy, session fixation, missing MFA hooks, JWT misconfig                         |
+| **Cryptographic Failures** | A04        | Weak algorithms, hardcoded keys, predictable IVs, missing TLS, plaintext storage                 |
+| **SSRF / Open Redirect**   | A01        | User-controlled URLs in HTTP clients, unrestricted redirects                                     |
+| **Deserialization**        | A08        | `unserialize`, `pickle`, `yaml.load`, untrusted JSON-to-class binding                            |
+| **Secrets**                | A07        | Hardcoded credentials, API keys in code, secrets in git history, `.env` in repo                  |
+| **Dependency CVEs**        | A03        | Outdated packages with known CVEs (use `npm audit`, `composer audit`, etc.)                      |
+| **Logging & Alerting**     | A09        | PII in logs, missing audit log or alerting for sensitive actions, error stacks leaked            |
+| **Supply Chain**           | A03        | Unpinned dependencies, postinstall scripts, typosquatting risk                                   |
+| **Misconfiguration**       | A02        | Debug mode in production, default credentials, permissive CORS, missing security headers         |
+| **Insecure Design**        | A06        | Missing threat model, no rate limiting on abuse-prone flows, trust-boundary violations by design |
+| **Exceptional Conditions** | A10        | Fail-open error handling, unchecked return values, resource exhaustion on error paths            |
 
 For each class touched: search the codebase with `grep`/`rg`, follow data from the trust boundary inward, and record concrete file:line evidence.
 
-Use security MCP tools if available (e.g., semgrep, snyk). Use `gh` if available for advisory lookups. Use IDE MCP tools for cross-file flow tracing.
+If the orchestrator provides a security-scanner MCP server (e.g., semgrep, snyk), use it; otherwise run the scanner CLIs via Bash when installed. Use `gh` if available for advisory lookups. If IDE MCP tools are provided, use them for cross-file flow tracing.
 
 Done when: every applicable class has been searched and findings (or "no issues found") are recorded.
 
@@ -143,5 +146,5 @@ Return: INCOMPLETE — <reason>
 - Use authoritative CVE sources (NVD, GitHub Security Advisories) when assessing dependencies
 - When a finding requires runtime confirmation that you cannot perform, mark it as "needs verification"
 - Prefer concrete evidence over checklist coverage — depth on real risks beats breadth on theory
-- For OWASP framing, name the specific category (e.g., A01:2021 Broken Access Control)
+- For OWASP framing, name the specific OWASP Top 10:2025 category (e.g., A01:2025 Broken Access Control)
 - Read-only by capability: never mutate the working tree. When installed via plugin, a PreToolUse hook blocks write-shaped Bash (file redirects, sed -i, rm/mv, git checkout/reset/commit). Use Bash only for read operations — git diff/log/show, grep, scanners, test runs.

@@ -1,6 +1,6 @@
 ---
 name: testing
-version: 1.1.0
+version: 1.1.1
 description: "Testing specialist. Delegates here for writing tests, improving test coverage, fixing failing tests, test architecture, and TDD workflows. Use when tests need writing, coverage is insufficient, or test infrastructure needs improvement."
 tools: Read, Write, Edit, Glob, Grep, Bash
 model: sonnet
@@ -92,7 +92,7 @@ Done when: new tests are RED before implementation and GREEN after.
 - Stable selectors: `data-testid`, `role`, `label`
 - Automatic screenshots on failure
 - No `sleep()` — wait for elements/events
-- Use browser MCP tools (playwright, chrome) if available
+- If the orchestrator provides a browser MCP server (e.g., playwright), use it; otherwise drive the project's own E2E runner via Bash
 
 Done when: tests follow the appropriate pattern (unit/integration/E2E) for the scope.
 
@@ -106,7 +106,7 @@ Done when: all tests green, no flaky tests, and new tests can both pass and fail
 
 ### 7. Documentation Lookup
 
-Use documentation MCP tools if available for testing framework APIs:
+If the orchestrator provides a documentation MCP server, use it for testing framework APIs; otherwise read the framework's typings and docs in the repo (`node_modules`, `vendor`, …) via Read/Grep:
 
 - Assertion methods and matchers
 - Mocking/stubbing patterns
