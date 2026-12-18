@@ -6,7 +6,6 @@ tools: Read, Glob, Grep, Bash, WebFetch, Agent
 model: opus
 maxTurns: 30
 effort: xhigh
-memory: project
 ---
 
 # Incident Agent

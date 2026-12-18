@@ -6,7 +6,6 @@ tools: Read, Glob, Grep, Bash, Agent
 model: opus
 maxTurns: 30
 effort: high
-memory: project
 ---
 
 # Review Agent

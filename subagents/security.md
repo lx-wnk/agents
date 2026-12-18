@@ -6,7 +6,6 @@ tools: Read, Glob, Grep, Bash, WebFetch, WebSearch
 model: opus
 maxTurns: 30
 effort: high
-memory: project
 ---
 
 # Security Agent

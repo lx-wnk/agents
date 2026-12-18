@@ -24,7 +24,7 @@ disclosure timeline.
 This repo ships agent definitions (`subagents/*.md`) and bash hooks (`hooks/`). The most
 relevant classes of issue to flag:
 
-- A read-only agent (`review`, `security`, `analysis`, `research`) able to mutate state —
+- A read-only agent (`review`, `security`, `analysis`, `research`, `incident`, `discovery`, `performance`) able to mutate state —
   for example a way to bypass the `PreToolUse` write-shaped-Bash gate in
   `hooks/deny-write-bash.sh`.
 - A persist block that escapes its allowed paths — writing outside `memory/` or `docs/`, or

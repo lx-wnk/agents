@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # PreToolUse(Bash) gate: enforce read-only by capability for read-only agents.
 #
-# Read-only agents (review, security, analysis, research) keep Bash so they can
+# Read-only agents (review, security, analysis, research, incident, discovery,
+# performance) keep Bash so they can
 # run git diff, scanners (semgrep, npm audit), grep/rg and test commands — but
 # must not mutate the working tree. Plugin-shipped agents cannot carry their own
 # `hooks:` frontmatter (ignored for security), so this gate lives at plugin level
@@ -14,9 +15,12 @@ input=$(cat)
 agent=$(printf '%s' "$input" | jq -r '.agent_type // empty')
 cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // empty')
 
+# Plugin agents arrive namespaced (agents:review, agents-quality:review); match the bare name.
+agent=${agent##*:}
+
 # Only gate the read-only agents; everything else uses the normal permission flow.
 case "$agent" in
-  review|security|analysis|research) ;;
+  review|security|analysis|research|incident|discovery|performance) ;;
   *) exit 0 ;;
 esac
 

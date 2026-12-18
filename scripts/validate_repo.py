@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Consistency validator for the ac-agents plugin repo.
+"""Consistency validator for the agents plugin repo.
 
 Config-only repo: there is no runtime behavior to test, so CI verifies
 *consistency* instead. Every check below encodes an invariant that would
@@ -21,6 +21,8 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -95,8 +97,10 @@ agent_files = sorted(AGENTS_DIR.glob("*.md"))
 if not agent_files:
     fail("no agent files found under subagents/")
 
+frontmatters: dict[str, dict[str, str]] = {}
 for path in agent_files:
     fm = parse_frontmatter(path)
+    frontmatters[path.stem] = fm
     if not fm:
         continue
     missing = REQUIRED_KEYS - fm.keys()
@@ -175,6 +179,56 @@ if marketplace:
             fail(f"marketplace plugin '{entry.get('name')}': must set \"strict\": false")
         if "hooks" in entry:
             fail(f"marketplace plugin '{entry.get('name')}': drop \"hooks\", hooks/hooks.json loads by default")
+
+# --- 7. hook agent lists match the roster and each agent's tools ----------
+# The hooks gate by bare agent name, so a renamed agent or a write tool on a
+# "read-only" agent silently escapes them. `memory` adds Read/Write/Edit, so it
+# makes an agent write-capable too.
+def hook_agents(script: str) -> set[str]:
+    m = re.search(r'^case "\$agent" in\n\s*([\w|-]+)\)', read_text(REPO / "hooks" / script), re.M)
+    if not m:
+        fail(f"hooks/{script}: agent case list not found")
+        return set()
+    return set(m.group(1).split("|"))
+
+
+def tool_set(fm: dict[str, str]) -> set[str]:
+    return {t.strip() for t in fm.get("tools", "").split(",")}
+
+
+read_only = hook_agents("deny-write-bash.sh")
+write_capable = hook_agents("recommend-verifier.sh")
+for name in sorted((read_only | write_capable) - frontmatters.keys()):
+    fail(f"hooks: agent '{name}' is not in the roster")
+for name in sorted(read_only & frontmatters.keys()):
+    fm = frontmatters[name]
+    if tool_set(fm) & {"Write", "Edit"} or "memory" in fm:
+        fail(f"{name}: in the read-only hook list but has Write/Edit or memory")
+for name in sorted(write_capable & frontmatters.keys()):
+    if not tool_set(frontmatters[name]) & {"Write", "Edit"}:
+        fail(f"{name}: in the verifier hook list but has no Write/Edit")
+
+# --- 8. hook smoke test: namespaced agent types are matched ---------------
+# Plugin agents reach hooks as "<plugin>:<name>"; a bare-name match never fires.
+def run_hook(script: str, payload: dict) -> str:
+    res = subprocess.run([str(REPO / "hooks" / script)], input=json.dumps(payload),
+                         capture_output=True, text=True)
+    if res.returncode != 0:
+        fail(f"hooks/{script}: exit {res.returncode}: {res.stderr.strip()}")
+    return res.stdout
+
+
+if shutil.which("jq"):
+    if "deny" not in run_hook("deny-write-bash.sh", {"agent_type": "agents-quality:review",
+                                                     "tool_input": {"command": "touch x"}}):
+        fail("deny-write-bash.sh: did not block a write from agents-quality:review")
+    if run_hook("deny-write-bash.sh", {"agent_type": "agents:review",
+                                       "tool_input": {"command": "git diff 2>/dev/null"}}):
+        fail("deny-write-bash.sh: blocked a read-only command")
+    if "PostToolUse" not in run_hook("recommend-verifier.sh", {"tool_input": {"subagent_type": "agents-ops:backend"}}):
+        fail("recommend-verifier.sh: no reminder for agents-ops:backend")
+else:
+    print("note: jq not found, hook smoke test skipped", file=sys.stderr)
 
 # --- report ----------------------------------------------------------------
 if errors:

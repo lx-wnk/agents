@@ -135,11 +135,11 @@ Absolute paths, `..` traversal, dotfiles, and other extensions are rejected. The
 
 **Hard rule:** the agent that VERIFIES a change must never be the agent that PRODUCED it (fresh-eyes). Route verification to a read-only agent — `review` for general changes, `security` when auth, crypto, secrets, or dependencies were touched.
 
-**Mechanism:** the plugin ships a `SubagentStop` hook ([`hooks/recommend-verifier.sh`](../hooks/recommend-verifier.sh)) that injects an `additionalContext` reminder when a write-capable agent (`backend`, `frontend`, `database`, `refactor`, `devops`, `debug`, `accessibility`, `chrome`, `testing`, `agent-tooling`) finishes, telling the orchestrator to dispatch an independent reviewer before merge.
+**Mechanism:** the plugin ships a `PostToolUse` hook on the `Agent` tool ([`hooks/recommend-verifier.sh`](../hooks/recommend-verifier.sh)) that injects an `additionalContext` reminder next to the result when a write-capable agent (`backend`, `frontend`, `database`, `refactor`, `devops`, `debug`, `accessibility`, `chrome`, `testing`, `agent-tooling`, `docs`) returns, telling the orchestrator to dispatch an independent reviewer before merge.
 
-Plugin-shipped agents cannot carry `hooks:` in their own frontmatter (ignored for security), which is why this gate lives at plugin level in `hooks/hooks.json`, scoped via the `agent_type` field present in the hook payload.
+Plugin-shipped agents cannot carry `hooks:` in their own frontmatter (ignored for security), which is why this gate lives at plugin level in `hooks/hooks.json`, scoped via the agent type in the hook payload (`agent_type` for PreToolUse, `tool_input.subagent_type` for the Agent tool). Plugin agents arrive namespaced (`agents:review`, `agents-quality:review`), so the scripts strip the prefix before matching. A `SubagentStop` hook would not work here: its `additionalContext` goes to the subagent, not the orchestrator.
 
-The read-only agents (`review`, `security`, `analysis`, `research`) are themselves enforced read-only by a companion `PreToolUse` hook ([`hooks/deny-write-bash.sh`](../hooks/deny-write-bash.sh)) that blocks write-shaped Bash for those agent types.
+The read-only agents (`review`, `security`, `analysis`, `research`, `incident`, `discovery`, `performance`) are themselves enforced read-only by a companion `PreToolUse` hook ([`hooks/deny-write-bash.sh`](../hooks/deny-write-bash.sh)) that blocks write-shaped Bash for those agent types.
 
 ## Layer 0 Integration
 
