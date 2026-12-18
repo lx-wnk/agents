@@ -9,7 +9,7 @@ Specialist sub-agents for AI-assisted development, packaged as a Claude Code Plu
 One generalist agent doing every kind of work accumulates context it doesn't need, carries every tool whether it uses it or not, and blurs the judgement call of _which_ approach fits. A focused specialist avoids all three:
 
 - **Context isolation** — each agent runs in its own window. A `security` audit doesn't drag the `frontend` session's half-finished refactor along with it, and a long investigation never crowds out the orchestrator's own context.
-- **Least privilege** — an agent declares only the tools it actually uses. Read-only agents (`review`, `security`, `analysis`, `research`) carry no `Write`/`Edit` _and_ are enforced by a `PreToolUse` hook that blocks write-shaped Bash, so an audit cannot mutate the code it audits.
+- **Least privilege** — an agent declares only the tools it actually uses. Read-only agents (`review`, `security`, `analysis`, `research`, `incident`, `discovery`, `performance`) carry no `Write`/`Edit` and no `memory` (which would add them) _and_ are enforced by a `PreToolUse` hook that blocks write-shaped Bash, so an audit cannot mutate the code it audits.
 - **Right-sized cost** — each agent pins the weakest model tier that reliably does its job instead of reflexively running everything on the largest.
 - **One task, one owner** — every agent solves exactly one clearly defined job. Sharp scopes mean routing is unambiguous and results are predictable.
 
@@ -82,7 +82,7 @@ claude plugin install agents-web@lx-wnk      # web specialists only
 claude plugin install agents-quality@lx-wnk  # verification specialists only
 ```
 
-Read-only agents (`review`, `security`, `analysis`, `research`) are enforced read-only by a plugin-level `PreToolUse` hook that blocks write-shaped Bash. A `SubagentStop` hook reminds the orchestrator to dispatch an independent verifier — never the authoring agent — after a write-capable agent finishes.
+Read-only agents (`review`, `security`, `analysis`, `research`, `incident`, `discovery`, `performance`) are enforced read-only by a plugin-level `PreToolUse` hook that blocks write-shaped Bash. A `PostToolUse` hook on the `Agent` tool reminds the orchestrator to dispatch an independent verifier — never the authoring agent — after a write-capable agent returns. Both hooks match the bare agent name, so they work for `agents:<name>` and every group namespace.
 
 ## Design Principles
 

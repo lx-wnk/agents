@@ -10,6 +10,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- Hooks never fired for plugin agents: Claude Code passes namespaced agent
+  types (`agents:review`, `agents-quality:review`), but both scripts matched
+  bare names. They now strip the prefix. `deny-write-bash.sh` also gates
+  `incident`, `discovery` and `performance`, which describe themselves as
+  read-only and carry Bash.
+- Verifier reminder moved from `SubagentStop` to `PostToolUse` on the `Agent`
+  tool. SubagentStop `additionalContext` goes to the subagent and keeps it
+  running; PostToolUse context reaches the orchestrator. `docs` added to the
+  write-capable list.
+- `review`, `security`, `research` and `incident` drop `memory: project`.
+  The field adds Read, Write and Edit to the agent's tools, so these
+  "read-only" agents could write files.
+- `chrome`: `tools` now includes `mcp__claude-in-chrome__*`. The allowlist hid
+  every browser tool from the agent, and plugin agents ignore `mcpServers`.
+- `validate_repo.py`: checks that hook agent lists exist in the roster, that
+  read-only agents carry no Write/Edit/memory, that verifier-listed agents
+  can write, and runs a smoke test of both hooks with namespaced payloads.
+- Patch bumps: `review`, `security`, `research`, `incident`, `chrome`.
+
 - Group plugins `agents-core`, `agents-web`, `agents-ops` and `agents-quality`
   failed to load ("conflicting manifests"), and the full `agents` bundle loaded
   only partly because entries set a `hooks` file path. Agent files move from

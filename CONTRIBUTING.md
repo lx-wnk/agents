@@ -21,7 +21,7 @@ clearly defined task.
    structure, and quality gates.
 3. Apply these design constraints in particular:
    - **Tools, least privilege.** Declare only the tools the agent actually uses. Read-only
-     agents carry no `Write`/`Edit`. See §2 (Tool Minimization).
+     agents carry no `Write`/`Edit` and no `memory` (it adds both). See §2 (Tool Minimization).
    - **Explicit model tier.** Set `model` to the weakest tier that reliably does the job.
      The tiering rationale is single-sourced in §2 (Model Selection) — match it, don't
      reflexively pick `opus`.
@@ -39,7 +39,8 @@ claude plugin validate .
 
 The hooks under `hooks/` are plain bash and depend on `jq` for JSON parsing. Keep them
 POSIX-friendly and test them with the JSON payload shape Claude Code passes on the relevant
-lifecycle event (`PreToolUse`, `SubagentStop`).
+lifecycle event (`PreToolUse`, `PostToolUse` on `Agent`). Plugin agents arrive
+namespaced (`agents:review`); `python3 scripts/validate_repo.py` runs a smoke test of both hooks.
 
 ## Pull request process
 

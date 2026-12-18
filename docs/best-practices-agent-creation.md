@@ -78,7 +78,7 @@ Use `disallowedTools` for read-mostly agents that need many MCP tools — listin
 
 | Field      | Description                                                                                                       |
 | ---------- | ----------------------------------------------------------------------------------------------------------------- |
-| `memory`   | `user` / `project` / `local`. Persistent knowledge directory at `~/.claude/agent-memory/`. Enables cross-session learning |
+| `memory`   | `user` / `project` / `local`. Persistent knowledge directory (`.claude/agent-memory/<name>/` for `project`). Enables cross-session learning. **Adds Read, Write and Edit to the agent's tools** (usable outside the memory dir too), so never set it on a read-only agent |
 | `skills`   | List of skills to preload into the agent's startup context (different from invoking via the Skill tool at runtime) |
 | `initialPrompt` | Auto-submitted first turn when the agent is run as the main agent (e.g. `claude --agent <name>`)             |
 
@@ -94,8 +94,8 @@ Use `disallowedTools` for read-mostly agents that need many MCP tools — listin
 All 16 frontmatter fields are technically valid for plugin-distributed agents, but they differ in how cleanly they compose with the user's environment:
 
 - **`hooks`, `mcpServers`, and `permissionMode` are ignored for plugin-shipped agents** — a security restriction in current Claude Code (see the [subagents reference](https://code.claude.com/docs/en/sub-agents#choose-the-subagent-scope) and [plugins reference](https://code.claude.com/docs/en/plugins-reference#agents)). These fields silently have no effect when the agent loads from a plugin. The supported levers and workarounds:
-  - **Required MCP server** (e.g. `chrome` → `claude-in-chrome`): document it in the agent's prose and have the orchestrator/user provide the server at session level. The `mcpServers:` frontmatter field still applies on the non-plugin path (the agent file copied into `.claude/agents/`), so keep it for that case but do not depend on it in plugin distribution.
-  - **Lifecycle gate** (block write-shaped Bash on a read-only agent; run a verifier when a write-agent finishes): ship it at **plugin level** via a `hooks/hooks.json` referenced from the manifest, and scope it by inspecting the `agent_type` field that the hook receives. See `hooks/` in this repo: `deny-write-bash.sh` (PreToolUse read-only gate) and `recommend-verifier.sh` (SubagentStop verifier reminder).
+  - **Required MCP server** (e.g. `chrome` → `claude-in-chrome`): document it in the agent's prose, have the orchestrator/user provide the server at session level, and grant its tools in the `tools` allowlist (`mcp__claude-in-chrome__*`) — an allowlist without that entry hides the server's tools from the agent. The `mcpServers:` frontmatter field still applies on the non-plugin path (the agent file copied into `.claude/agents/`), so keep it for that case but do not depend on it in plugin distribution.
+  - **Lifecycle gate** (block write-shaped Bash on a read-only agent; run a verifier when a write-agent finishes): ship it at **plugin level** via a `hooks/hooks.json` referenced from the manifest, and scope it by the agent type the hook receives. Plugin agents arrive namespaced (`agents:review`), so strip the prefix before matching. See `hooks/` in this repo: `deny-write-bash.sh` (PreToolUse read-only gate) and `recommend-verifier.sh` (PostToolUse on `Agent`: verifier reminder for the orchestrator; SubagentStop context would reach only the subagent).
   - **Per-agent permission tuning**: prefer the `tools` allowlist (which IS honored for plugin agents) over `permissionMode`. To make a read-only agent read-only *by capability* rather than convention, drop write tools from `tools` and gate `Bash` with the plugin-level hook above.
 
 ### Description Design
